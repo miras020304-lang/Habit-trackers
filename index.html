@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Иконки Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .transition-all { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        .hover-card:hover { transform: translateY(-1px); }
+        button, span, h1, h3 { -webkit-user-select: none; user-select: none; }
+    </style>
+</head>
+<!-- Базовая летняя тема по умолчанию -->
+<body id="app-body" class="bg-gradient-to-br from-amber-50/70 via-orange-50/40 to-sky-50/60 text-slate-800 font-sans min-h-screen py-4 px-3 md:py-10 md:px-4 pb-24">
+
+    <!-- ================= ОКНО АВТОРИЗАЦИИ / РЕГИСТРАЦИИ ================= -->
+    <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-md p-4">
+        <div class="bg-white rounded-3xl p-6 md:p-8 w-full max-w-md shadow-2xl border border-orange-100">
+            <div class="text-center mb-6">
+                <span class="text-4xl">☀️</span>
+                <h2 id="auth-title" class="text-2xl font-black text-slate-800 tracking-tight mt-2">Добро пожаловать!</h2>
+                <p id="auth-subtitle" class="text-xs text-slate-400 font-medium mt-1">Войдите в свой летний профиль</p>
+            </div>
+            
+            <form id="auth-form" class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase block mb-1">Ваше Имя</label>
+                    <input type="text" id="auth-username" required placeholder="Иван" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-400 text-sm">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase block mb-1">Пароль</label>
+                    <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-400 text-sm">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold py-3 rounded-xl text-sm shadow-md cursor-pointer active:scale-95 transition-all">Войти</button>
+            </form>
+
+            <div class="text-center mt-4">
+                <button onclick="toggleAuthMode()" id="auth-toggle-mode" class="text-xs font-bold text-orange-500 hover:underline cursor-pointer">Еще нет аккаунта? Зарегистрироваться</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= ГЛАВНЫЙ ЭКРАН ПРИЛОЖЕНИЯ ================= -->
+    <div id="main-app" class="hidden max-w-5xl mx-auto bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border border-orange-100/50 p-4 md:p-8">
+        
+        <!-- Шапка -->
+        <header class="mb-6 border-b border-orange-100 pb-5">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
+                <div>
+                    <h1 class="text-2xl md:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-amber-500 to-emerald-500 flex items-center gap-2">
+                        ☀️ SUMMER GLOW
+                    </h1>
+                    <div class="flex items-center gap-2 mt-1">
+                        <p class="text-amber-800/70 text-xs font-bold">Профиль: <span id="user-display-name" class="text-orange-600">Гость</span></p>
+                        <span class="text-slate-300">•</span>
+                        <button onclick="logout()" class="text-slate-400 hover:text-rose-500 text-xs font-bold flex items-center gap-0.5 cursor-pointer">Выйти <i data-lucide="log-out" class="w-3 h-3"></i></button>
+                    </div>
+                </div>
+
+                <!-- Кнопка Настроек и Форма добавления привычки -->
+                <div class="flex items-center gap-2 w-full md:w-auto">
+                    <button onclick="toggleSettingsModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-3 rounded-xl transition-all cursor-pointer" title="Настройки дизайна">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </button>
+                    <form id="habit-form" class="flex gap-2 flex-1 md:flex-initial">
+                        <input type="text" id="habit-input" placeholder="Новая привычка..." required maxlength="30" class="px-4 py-3 rounded-xl border border-orange-200/60 bg-white/50 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm w-full md:w-56 transition-all">
+                        <button type="submit" class="bg-gradient-to-r from-amber-400 to-orange-400 text-white font-bold px-4 py-3 rounded-xl transition-all shadow-md cursor-pointer"><i data-lucide="plus" class="w-5 h-5 stroke-[3]"></i></button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Аналитика -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+                <div class="bg-gradient-to-br from-amber-50/80 to-orange-50/50 rounded-xl p-4 border border-amber-100/60">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800/80 flex items-center gap-1"><i data-lucide="palm-tree" class="w-3.5 h-3.5 text-orange-500"></i> Всего за лето</span>
+                        <span id="total-progress-percent" class="text-sm font-black text-orange-600">0%</span>
+                    </div>
+                    <div class="w-full bg-amber-200/30 rounded-full h-2.5 overflow-hidden p-[1px]">
+                        <div id="total-progress-bar" class="bg-gradient-to-r from-orange-400 to-amber-400 h-2 rounded-full transition-all w-0"></div>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-sky-50/80 to-emerald-50/50 rounded-xl p-4 border border-sky-100/60">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span id="month-progress-label" class="text-[11px] font-bold uppercase tracking-wider text-sky-800/80 flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-500"></i> Прогресс месяца</span>
+                        <span id="month-progress-percent" class="text-sm font-black text-sky-600">0%</span>
+                    </div>
+                    <div class="w-full bg-sky-200/30 rounded-full h-2.5 overflow-hidden p-[1px]">
+                        <div id="month-progress-bar" class="bg-gradient-to-r from-sky-400 to-emerald-400 h-2 rounded-full transition-all w-0"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вкладки месяцев -->
+            <div class="flex gap-1 p-1 bg-orange-50/60 border border-orange-100/30 rounded-xl">
+                <button onclick="switchMonth('all')" id="tab-all" class="flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer bg-white text-orange-600 shadow-xs">92 дня</button>
+                <button onclick="switchMonth('june')" id="tab-june" class="flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer text-amber-800/70">Июнь</button>
+                <button onclick="switchMonth('july')" id="tab-july" class="flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer text-amber-800/70">Июль</button>
+                <button onclick="switchMonth('august')" id="tab-august" class="flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer text-amber-800/70">Август</button>
+            </div>
+        </header>
+
+        <!-- Список привычек -->
+        <div id="habits-container" class="space-y-4"></div>
+
+        <!-- Пустое состояние -->
+        <div id="empty-state" class="hidden text-center py-16 text-slate-400">
+            <i data-lucide="sun" class="w-12 h-12 mx-auto mb-3 text-amber-400 opacity-80"></i>
+            <h3 class="text-base font-bold text-slate-700 mb-0.5">Твое лето пустое</h3>
+            <p class="text-xs text-slate-400">Добавь первую привычку!</p>
+        </div>
+    </div>
+
+
+    <!-- ================= МОДАЛЬНОЕ ОКНО НАСТРОЕК ДИЗАЙНА ================= -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-slate-100">
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="text-lg font-black text-slate-800 flex items-center gap-1.5"><i data-lucide="palette" class="w-5 h-5 text-orange-500"></i> Дизайн трекера</h3>
+                <button onclick="toggleSettingsModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <!-- Смена цветовой темы -->
+            <div class="mb-5">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Цветовая тема фона</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="setTheme('amber')" class="p-2.5 text-xs font-bold rounded-xl border border-amber-200 bg-amber-50 text-amber-700 text-left cursor-pointer">☀️ Янтарная</button>
+                    <button onclick="setTheme('sea')" class="p-2.5 text-xs font-bold rounded-xl border border-sky-200 bg-sky-50 text-sky-700 text-left cursor-pointer">🌊 Морская</button>
+                    <button onclick="setTheme('berry')" class="p-2.5 text-xs font-bold rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-left cursor-pointer">🍓 Клубничная</button>
+                    <button onclick="setTheme('mint')" class="p-2.5 text-xs font-bold rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-left cursor-pointer">🍃 Мятная</button>
+                </div>
+            </div>
+
+            <!-- Положение текста привычек -->
+            <div class="mb-5">
+                <label class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Выравнивание текста привычек</label>
+                <div class="flex gap-1 p-1 bg-slate-100 rounded-xl">
+                    <button onclick="setTextAlign('left')" id="align-btn-left" class="flex-1 py-1.5 text-xs font-bold rounded-lg cursor-pointer">Слева</button>
+                    <button onclick="setTextAlign('center')" id="align-btn-center" class="flex-1 py-1.5 text-xs font-bold rounded-lg cursor-pointer">Центр</button>
+                    <button onclick="setTextAlign('right')" id="align-btn-right" class="flex-1 py-1.5 text-xs font-bold rounded-lg cursor-pointer">Справа</button>
+                </div>
+            </div>
+
+            <button onclick="toggleSettingsModal()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer transition-all">Применить</button>
+        </div>
+    </div>
+
+
+    <script>
+        const TOTAL_DAYS = 92;
+        let currentFilter = 'all';
+        
+        // Системные переменные пользователей
+        let currentUser = null;
+        let usersDB = JSON.parse(localStorage.getItem('tracker_users_db')) || {}; 
+        let isRegisterMode = false;
+
+        // Элементы авторизации
+        const authScreen = document.getElementById('auth-screen');
+        const authForm = document.getElementById('auth-form');
+        const authTitle = document.getElementById('auth-title');
+        const authSubtitle = document.getElementById('auth-subtitle');
+        const authUsernameInput = document.getElementById('auth-username');
+        const authPasswordInput = document.getElementById('auth-password');
+        const authSubmitBtn = document.getElementById('auth-submit-btn');
+        const authToggleModeBtn = document.getElementById('auth-toggle-mode');
+        const userDisplayName = document.getElementById('user-display-name');
+
+        // Основные элементы приложения
+        const mainApp = document.getElementById('main-app');
+        const habitForm = document.getElementById('habit-form');
+        const habitInput = document.getElementById('habit-input');
+        const habitsContainer = document.getElementById('habits-container');
+        const emptyState = document.getElementById('empty-state');
+        const settingsModal = document.getElementById('settings-modal');
+
+        const totalProgressBar = document.getElementById('total-progress-bar');
+        const totalProgressPercent = document.getElementById('total-progress-percent');
+        const monthProgressBar = document.getElementById('month-progress-bar');
+        const monthProgressPercent = document.getElementById('month-progress-percent');
+        const monthProgressLabel = document.getElementById('month-progress-label');
+
+        // ================= СИСТЕМА АККАУНТОВ (ЛОГИКА) =================
+
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            if (isRegisterMode) {
+                authTitle.textContent = "Регистрация";
+                authSubtitle.textContent = "Создай новый летний профиль";
+                authSubmitBtn.textContent = "Зарегистрироваться";
+                authToggleModeBtn.textContent = "Уже есть аккаунт? Войти";
+            } else {
+                authTitle.textContent = "Добро пожаловать!";
+                authSubtitle.textContent = "Войдите в свой летний профиль";
+                authSubmitBtn.textContent = "Войти";
+                authToggleModeBtn.textContent = "Еще нет аккаунта? Зарегистрироваться";
+            }
+        }
+
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = authUsernameInput.value.trim().toLowerCase();
+            const password = authPasswordInput.value;
+
+            if (!username || !password) return;
+
+            if (isRegisterMode) {
+                // Регистрация
+                if (usersDB[username]) {
+                    alert('Этот пользователь уже существует!');
+                    return;
+                }
+                usersDB[username] = {
+                    password: password,
+                    habits: [],
+                    settings: { theme: 'amber', textAlign: 'left' }
+                };
+                localStorage.setItem('tracker_users_db', JSON.stringify(usersDB));
+                alert('Регистрация успешна! Теперь вы можете войти.');
+                toggleAuthMode();
+            } else {
+                // Вход
+                if (!usersDB[username] || usersDB[username].password !== password) {
+                    alert('Неверное имя пользователя или пароль!');
+                    return;
+                }
+                currentUser = username;
+                loginSuccess();
+            }
+        });
+
+        function loginSuccess() {
+            authScreen.classList.add('hidden');
+            mainApp.classList.remove('hidden');
+            userDisplayName.textContent = currentUser.toUpperCase();
+            
+            // Загружаем настройки дизайна пользователя
+            applyUserTheme(usersDB[currentUser].settings.theme);
+            applyUserTextAlign(usersDB[currentUser].settings.textAlign);
+            
+            render();
+        }
+
+        function logout() {
+            currentUser = null;
+            authForm.reset();
+            mainApp.classList.add('hidden');
+            authScreen.classList.remove('hidden');
+        }
+
+        function saveUserData() {
+            if (currentUser && usersDB[currentUser]) {
+                localStorage.setItem('tracker_users_db', JSON.stringify(usersDB));
+            }
+        }
+
+        // ================= НАСТРОЙКИ ДИЗАЙНА (ЛОГИКА) =================
+
+        function toggleSettingsModal() {
+            settingsModal.classList.toggle('hidden');
+        }
+
+        function setTheme(themeName) {
+            if (!currentUser) return;
+            usersDB[currentUser].settings.theme = themeName;
+            saveUserData();
+            applyUserTheme(themeName);
+        }
+
+        function applyUserTheme(themeName) {
+            const body = document.getElementById('app-body');
+            body.className = "text-slate-800 font-sans min-h-screen py-4 px-3 md:py-10 md:px-4 pb-24 transition-all ";
+            
+            if (themeName === 'amber') body.classList.add('bg-gradient-to-br', 'from-amber-50/70', 'via-orange-50/40', 'to-sky-50/60');
+            if (themeName === 'sea') body.classList.add('bg-gradient-to-br', 'from-sky-100', 'via-indigo-50', 'to-emerald-50');
+            if (themeName === 'berry') body.classList.add('bg-gradient-to-br', 'from-rose-100', 'via-fuchsia-50', 'to-amber-50');
+            if (themeName === 'mint') body.classList.add('bg-gradient-to-br', 'from-emerald-100', 'via-teal-50', 'to-orange-50');
+        }
+
+        function setTextAlign(align) {
+            if (!currentUser) return;
+            usersDB[currentUser].settings.textAlign = align;
+            saveUserData();
+            applyUserTextAlign(align);
+            render(); // Перерисовываем привычки с новым выравниванием
+        }
+
+        function applyUserTextAlign(align) {
+            ['left', 'center', 'right'].forEach(a => {
+                const btn = document.getElementById(`align-btn-${a}`);
+                if (a === align) {
+                    btn.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-slate-800 text-white shadow-xs";
+                } else {
+                    btn.className = "flex-1 py-1.5 text-xs font-bold rounded-lg text-slate-500 hover:text-slate-800";
+                }
+            });
+        }
+
+
+        // ================= ОСНОВНОЙ ФУНКЦИОНАЛ ТРЕКЕРА =================
+
+        window.switchMonth = function(month) {
+            currentFilter = month;
+            ['all', 'june', 'july', 'august'].forEach(m => {
+                const tab = document.getElementById(`tab-${m}`);
+                tab.className = m === month 
+                    ? "flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer bg-white text-orange-600 shadow-xs"
+                    : "flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer text-amber-800/70";
+            });
+            render();
+        }
+
+        function getDaysRange(filter = currentFilter) {
+            if (filter === 'june') return { start: 0, end: 29, label: 'Июнь' };  
+            if (filter === 'july') return { start: 30, end: 60, label: 'Июль' }; 
+            if (filter === 'august') return { start: 61, end: 91, label: 'Август' };
+            return { start: 0, end: 91, label: 'Все 3 месяца' }; 
+        }
+
+        function updateStats() {
+            const userHabits = usersDB[currentUser]?.habits || [];
+
+            if (userHabits.length === 0) {
+                totalProgressBar.style.width = '0%'; totalProgressPercent.textContent = '0%';
+                monthProgressBar.style.width = '0%'; monthProgressPercent.textContent = '0%';
+                return;
+            }
+            let totalPossibleTicks = userHabits.length * TOTAL_DAYS;
+            let totalCurrentTicks = 0;
+            userHabits.forEach(h => totalCurrentTicks += h.history.filter(Boolean).length);
+            const globalPercent = Math.round((totalCurrentTicks / totalPossibleTicks) * 100);
+            totalProgressBar.style.width = `${globalPercent}%`;
+            totalProgressPercent.textContent = `${globalPercent}%`;
+
+            const range = getDaysRange();
+            const daysInRange = (range.end - range.start) + 1;
+            let monthPossibleTicks = userHabits.length * daysInRange;
+            let monthCurrentTicks = 0;
+            userHabits.forEach(h => {
+                for (let i = range.start; i <= range.end; i++) { if (h.history[i]) monthCurrentTicks++; }
+            });
+            const monthPercent = Math.round((monthCurrentTicks / monthPossibleTicks) * 100);
+            monthProgressBar.style.width = `${monthPercent}%`;
+            monthProgressPercent.textContent = `${monthPercent}%`;
+            monthProgressLabel.innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5 text-sky-500"></i> Прогресс: ${range.label}`;
+            lucide.createIcons();
+        }
+
+        function render() {
+            habitsContainer.innerHTML = '';
+            const userHabits = usersDB[currentUser]?.habits || [];
+            const userAlign = usersDB[currentUser]?.settings?.textAlign || 'left';
+
+            // Настройка класса выравнивания текста Tailwind
+            let alignClass = 'text-left';
+            if (userAlign === 'center') alignClass = 'text-center';
+            if (userAlign === 'right') alignClass = 'text-right';
+
+            if (userHabits.length === 0) { emptyState.classList.remove('hidden'); updateStats(); return; } 
+            else { emptyState.classList.add('hidden'); }
+
+            const { start, end } = getDaysRange();
+
+            userHabits.forEach((habit, habitIndex) => {
+                let habitPeriodTicks = 0;
+                for (let i = start; i <= end; i++) { if (habit.history[i]) habitPeriodTicks++; }
+                const daysInPeriod = (end - start) + 1;
+                const periodPercent = Math.round((habitPeriodTicks / daysInPeriod) * 100);
+
+                const card = document.createElement('div');
+                card.className = "hover-card bg-white/90 rounded-2xl p-4 border border-orange-100/30 shadow-xs transition-all";
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-center mb-3">
+                        <div class="flex-1 min-w-0 pr-2">
+                            <!-- Применяем кастомное выравнивание текста -->
+                            <h3 class="text-sm font-extrabold text-slate-800 tracking-tight ${alignClass} break-words">${habit.name}</h3>
+                            <p class="text-[11px] text-slate-400 font-bold ${alignClass}"><span class="text-orange-500">${habitPeriodTicks}</span> из ${daysInPeriod} дн.</p>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span class="text-sm font-black text-sky-500 bg-sky-50 px-2 py-0.5 rounded-md">${periodPercent}%</span>
+                            <button onclick="deleteHabit(${habitIndex})" class="text-slate-300 hover:text-rose-500 p-1 cursor-pointer">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Сетка дней под мобильные тапы -->
+                    <div class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 lg:grid-cols-31 gap-1.5" id="grid-${habitIndex}"></div>
+                `;
+                habitsContainer.appendChild(card);
+
+                const grid = document.getElementById(`grid-${habitIndex}`);
+                for (let i = start; i <= end; i++) {
+                    const isChecked = habit.history[i];
+                    const dayButton = document.createElement('button');
+                    dayButton.className = `aspect-square rounded-lg text-xs font-bold flex items-center justify-center transition-all border min-h-[38px] cursor-pointer
+                        ${isChecked 
+                            ? 'bg-gradient-to-br from-emerald-400 to-teal-400 border-emerald-500 text-white shadow-xs scale-105' 
+                            : 'bg-orange-50/20 border-orange-100/60 text-amber-900/40 active:bg-orange-100'
+                        }`;
+                    dayButton.textContent = i + 1; 
+                    dayButton.onclick = () => toggleDay(habitIndex, i);
+                    grid.appendChild(dayButton);
+                }
+            });
+            lucide.createIcons();
+            updateStats();
+        }
+
+        habitForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = habitInput.value.trim();
+            if (name && currentUser) {
+                usersDB[currentUser].habits.push({ name: name, history: new Array(TOTAL_DAYS).fill(false) });
+                saveUserData(); render(); habitForm.reset();
+            }
+        });
+
+        window.toggleDay = function(habitIndex, dayIndex) {
+            if (!currentUser) return;
+            usersDB[currentUser].habits[habitIndex].history[dayIndex] = !usersDB[currentUser].habits[habitIndex].history[dayIndex];
+            saveUserData(); render();
+        };
+
+        window.deleteHabit = function(habitIndex) {
+            if (!currentUser) return;
+            if (confirm('Вы уверены, что хотите удалить эту привычку?')) { 
+                usersDB[currentUser].habits.splice(habitIndex, 1); 
+                saveUserData(); render(); 
+            }
+        };
+
+        // Подгружаем пустые иконки при первом старте
+        lucide.createIcons();
+    </script>
+</body>
+</html>
